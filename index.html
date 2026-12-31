@@ -1,0 +1,2045 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-tint="neutral">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jot — 实测校准排版样张 · by Josh</title>
+<link rel="manifest" href="manifest.json" />
+<style>
+  :root {
+    --tint-h: 254;
+    --tint-c: 0;
+
+    /* Cuvii-inspired oklch monochrome-first palette with subtle paper tint hook */
+    --bg-canvas: oklch(0.988 var(--tint-c) var(--tint-h));
+    --bg-plate: oklch(0.957 calc(var(--tint-c) * 1.4) var(--tint-h));
+    --bg-surface: oklch(1 0 0);
+    --bg-control: oklch(0.966 calc(var(--tint-c) * 1.2) var(--tint-h));
+    --bg-control-hover: oklch(0.940 calc(var(--tint-c) * 1.4) var(--tint-h));
+    --bg-dock: oklch(1 0 0 / 0.88);
+    --bg-popover: oklch(1 0 0 / 0.94);
+
+    --ink: oklch(0.205 0 0);
+    --ink-muted: oklch(0.205 0 0 / 0.68);
+    --ink-subtle: oklch(0.205 0 0 / 0.46);
+    --ink-faint: oklch(0.205 0 0 / 0.24);
+
+    --border: oklch(0.205 0 0 / 0.085);
+    --border-strong: oklch(0.205 0 0 / 0.16);
+    --rule-dashed: oklch(0.205 0 0 / 0.14);
+    --rule-baseline: oklch(0.205 0 0 / 0.055);
+
+    --accent: oklch(0.508 0.114 254);
+    --accent-soft: oklch(0.508 0.114 254 / 0.10);
+    --accent-border: oklch(0.508 0.114 254 / 0.26);
+
+    /* Cuvii signature warm paragraph-spacing guide band */
+    --gap-band-bg: oklch(0.79 0.095 62 / 0.17);
+    --gap-band-border: oklch(0.64 0.11 55 / 0.26);
+    --gap-band-text: oklch(0.50 0.11 50);
+
+    --ok: oklch(0.48 0.13 155);
+    --ok-soft: oklch(0.48 0.13 155 / 0.09);
+    --danger: oklch(0.50 0.17 25);
+    --danger-soft: oklch(0.50 0.17 25 / 0.11);
+    --warn: oklch(0.52 0.13 72);
+    --warn-soft: oklch(0.65 0.14 75 / 0.13);
+
+    /* Authentic X specimen surface */
+    --x-bg: #ffffff;
+    --x-text: #0f1419;
+    --x-muted: #536471;
+    --x-quote-border: #cfd9de;
+    --x-code-bg: #eff3f4;
+
+    --shadow-card:
+      0 0 0 1px oklch(0.205 0 0 / 0.055),
+      0 1px 2px oklch(0.205 0 0 / 0.03),
+      0 8px 24px oklch(0.205 0 0 / 0.028);
+    --shadow-dock:
+      0 0 0 1px oklch(0.205 0 0 / 0.08),
+      0 6px 24px oklch(0.205 0 0 / 0.09),
+      inset 0 1px 0 oklch(1 0 0 / 0.72);
+    --shadow-popover:
+      0 0 0 1px oklch(0.205 0 0 / 0.09),
+      0 14px 36px oklch(0.205 0 0 / 0.12),
+      inset 0 1px 0 oklch(1 0 0 / 0.75);
+    --plate-ring: inset 0 0 0 1px oklch(0.205 0 0 / 0.045);
+
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+    --font-x: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  }
+
+  /* Subtle Cuvii-style paper tint presets */
+  [data-tint="slate"] { --tint-h: 258; --tint-c: 0.011; }
+  [data-tint="warm"]  { --tint-h: 76;  --tint-c: 0.013; }
+  [data-tint="sage"]  { --tint-h: 158; --tint-c: 0.010; }
+
+  [data-theme="dark"] {
+    --bg-canvas: oklch(0.164 calc(var(--tint-c) * 0.9) var(--tint-h));
+    --bg-plate: oklch(0.132 calc(var(--tint-c) * 1.1) var(--tint-h));
+    --bg-surface: oklch(0.205 calc(var(--tint-c) * 0.7) var(--tint-h));
+    --bg-control: oklch(0.244 calc(var(--tint-c) * 0.8) var(--tint-h));
+    --bg-control-hover: oklch(0.285 calc(var(--tint-c) * 0.8) var(--tint-h));
+    --bg-dock: oklch(0.235 0 0 / 0.88);
+    --bg-popover: oklch(0.235 0 0 / 0.94);
+
+    --ink: oklch(0.94 0 0);
+    --ink-muted: oklch(0.94 0 0 / 0.70);
+    --ink-subtle: oklch(0.94 0 0 / 0.48);
+    --ink-faint: oklch(0.94 0 0 / 0.24);
+
+    --border: oklch(1 0 0 / 0.095);
+    --border-strong: oklch(1 0 0 / 0.18);
+    --rule-dashed: oklch(1 0 0 / 0.16);
+    --rule-baseline: oklch(1 0 0 / 0.065);
+
+    --accent: oklch(0.74 0.134 254);
+    --accent-soft: oklch(0.74 0.134 254 / 0.16);
+    --accent-border: oklch(0.74 0.134 254 / 0.34);
+
+    --gap-band-bg: oklch(0.74 0.11 62 / 0.16);
+    --gap-band-border: oklch(0.74 0.11 62 / 0.30);
+    --gap-band-text: oklch(0.80 0.10 62);
+
+    --ok: oklch(0.76 0.14 155);
+    --ok-soft: oklch(0.76 0.14 155 / 0.14);
+    --danger: oklch(0.74 0.16 25);
+    --danger-soft: oklch(0.65 0.18 25 / 0.22);
+    --warn: oklch(0.80 0.12 75);
+    --warn-soft: oklch(0.75 0.13 75 / 0.18);
+
+    --x-bg: #000000;
+    --x-text: #e7e9ea;
+    --x-muted: #71767b;
+    --x-quote-border: #3e4144;
+    --x-code-bg: #16181c;
+
+    --shadow-card:
+      0 0 0 1px oklch(1 0 0 / 0.09),
+      0 8px 28px oklch(0 0 0 / 0.45);
+    --shadow-dock:
+      0 0 0 1px oklch(1 0 0 / 0.12),
+      0 10px 32px oklch(0 0 0 / 0.55),
+      inset 0 1px 0 oklch(1 0 0 / 0.08);
+    --shadow-popover:
+      0 0 0 1px oklch(1 0 0 / 0.13),
+      0 16px 40px oklch(0 0 0 / 0.60),
+      inset 0 1px 0 oklch(1 0 0 / 0.08);
+    --plate-ring: inset 0 0 0 1px oklch(1 0 0 / 0.055);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 0 18px 18px;
+  }
+
+  /* Quiet Swiss editorial header */
+  .header {
+    height: 56px;
+    flex: 0 0 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Josh bespoke sculpted lead-type SVG emblem */
+  .jot-emblem {
+    width: 28px;
+    height: 28px;
+    border-radius: 7.5px;
+    background: linear-gradient(160deg, oklch(0.28 0.015 260), oklch(0.16 0.01 260));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 1px 2px oklch(0 0 0 / 0.18),
+      inset 0 1px 0 oklch(1 0 0 / 0.20);
+    flex: 0 0 28px;
+  }
+  [data-theme="dark"] .jot-emblem {
+    background: linear-gradient(160deg, oklch(0.32 0.02 260), oklch(0.20 0.01 260));
+    box-shadow:
+      0 0 0 1px oklch(1 0 0 / 0.12),
+      inset 0 1px 0 oklch(1 0 0 / 0.16);
+  }
+  .brand-name {
+    font-size: 15.5px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .brand-sep {
+    color: var(--ink-faint);
+    font-size: 13px;
+  }
+  .brand-desc {
+    font-size: 12.5px;
+    color: var(--ink-subtle);
+  }
+  .brand-by {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-subtle);
+    text-decoration: none;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .brand-by:hover {
+    color: var(--ink);
+    border-color: var(--border-strong);
+    background: var(--bg-control);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .live-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  .metric-pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bg-control);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    cursor: default;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .metric-pill.clickable { cursor: pointer; }
+  .metric-pill.clickable:hover { border-color: var(--border-strong); }
+  .metric-pill.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: transparent;
+  }
+  .metric-pill.warn {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    border: none;
+    background: var(--ink);
+    color: var(--bg-surface);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 550;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { opacity: 0.86; }
+  .copy-btn:active { transform: scale(0.98); }
+
+  /* Cuvii signature recessed Figure Plate */
+  .plate {
+    flex: 1;
+    min-height: 0;
+    background: var(--bg-plate);
+    border-radius: 22px;
+    box-shadow: var(--plate-ring);
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    position: relative;
+    transition: background 0.2s ease;
+  }
+
+  /* Left floating composer card */
+  .composer-card {
+    width: 38%;
+    min-width: 330px;
+    max-width: 470px;
+    background: var(--bg-surface);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card-bar {
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-bar-title {
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--ink-subtle);
+    letter-spacing: 0.01em;
+  }
+  .card-bar-tools {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ghost-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .ghost-btn:hover {
+    background: var(--bg-control);
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+
+  .title-box {
+    display: none;
+    padding: 14px 18px 0;
+  }
+  .title-box.show { display: block; }
+  .title-area {
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 0 0 10px;
+    border-bottom: 1px dashed var(--rule-dashed);
+  }
+  .title-area::placeholder { color: var(--ink-faint); }
+
+  .composer-area {
+    flex: 1;
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--ink);
+    padding: 18px 20px 24px;
+    font-family: var(--font-ui);
+    font-size: 14.5px;
+    line-height: 1.78;
+    hanging-punctuation: first allow-end;
+    overflow-y: auto;
+  }
+  .composer-area::placeholder { color: var(--ink-faint); }
+
+  .composer-foot {
+    height: 38px;
+    flex: 0 0 38px;
+    padding: 0 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-subtle);
+    gap: 8px;
+  }
+  .colophon-link {
+    color: var(--ink-subtle);
+    text-decoration: none;
+    transition: color 0.14s ease;
+    white-space: nowrap;
+  }
+  .colophon-link:hover { color: var(--ink); }
+
+  /* Right specimen stage inside the plate */
+  .specimen-pane {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .specimen-bar {
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .view-tabs {
+    display: inline-flex;
+    align-items: center;
+    background: oklch(0.205 0 0 / 0.05);
+    padding: 3px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+  [data-theme="dark"] .view-tabs {
+    background: oklch(1 0 0 / 0.06);
+  }
+  .view-tabs button {
+    border: none;
+    background: transparent;
+    color: var(--ink-subtle);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .view-tabs button.active {
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-weight: 550;
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.08);
+  }
+
+  .caliper-readout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-subtle);
+    white-space: nowrap;
+  }
+  .caliper-reset {
+    display: none;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .caliper-reset.show { display: inline-flex; }
+  .caliper-reset:hover { color: var(--ink); border-color: var(--border-strong); }
+
+  .specimen-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px 20px 88px;
+  }
+
+  .stage {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .specimen-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .specimen-meta-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: 11.5px;
+    color: var(--ink-subtle);
+  }
+  .specimen-meta-mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  /* Specimen card + right-edge drag handle */
+  .x-card-shell {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+  }
+
+  .x-card {
+    background: var(--x-bg);
+    color: var(--x-text);
+    border-radius: 14px;
+    padding: 16px 16px 18px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .x-card.mobile-frame {
+    border-radius: 22px;
+    padding: 16px 16px 20px;
+  }
+
+  .drag-handle {
+    position: absolute;
+    top: 0;
+    right: -14px;
+    bottom: 0;
+    width: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
+  }
+  .drag-pill {
+    width: 4.5px;
+    height: 42px;
+    border-radius: 999px;
+    background: var(--ink-subtle);
+    opacity: 0.45;
+    transition: all 0.15s ease;
+  }
+  .drag-handle:hover .drag-pill,
+  .drag-handle.dragging .drag-pill {
+    width: 5px;
+    height: 56px;
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  .x-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .x-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(155deg, oklch(0.28 0.015 260), oklch(0.15 0.01 260));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    user-select: none;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18);
+  }
+  .x-col { position: relative; }
+  .x-header {
+    font-family: var(--font-x);
+    font-size: 15px;
+    line-height: 20px;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .x-detail-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .x-name { font-weight: 700; color: var(--x-text); }
+  .x-handle { color: var(--x-muted); }
+
+  /* Exact calibrated X Post body */
+  .tweet-body {
+    position: relative;
+    font-family: var(--font-x);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--x-text);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    transition: filter 0.22s ease;
+  }
+  .tweet-body.detail {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  /* Cuvii Typographic Color / Squint Test */
+  .squint-on .tweet-body,
+  .squint-on .article-flow {
+    filter: blur(2.6px) contrast(1.08);
+    user-select: none;
+  }
+
+  /* Cuvii Optical Guides: vertical dashed column edges */
+  .guides-on .tweet-body::before,
+  .guides-on .tweet-body::after,
+  .guides-on .article-flow::before,
+  .guides-on .article-flow::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    bottom: -10px;
+    width: 0;
+    border-left: 1px dashed var(--rule-dashed);
+    pointer-events: none;
+  }
+  .guides-on .tweet-body::before,
+  .guides-on .article-flow::before { left: 0; }
+  .guides-on .tweet-body::after,
+  .guides-on .article-flow::after { right: 0; }
+
+  .tweet-line {
+    white-space: pre-wrap;
+    position: relative;
+    border-radius: 3px;
+    transition: background 0.12s ease;
+  }
+
+  .guides-on .tweet-line {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 19px,
+      var(--rule-baseline) 19px,
+      var(--rule-baseline) 20px
+    );
+  }
+  .guides-on .tweet-body.detail .tweet-line {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 23px,
+      var(--rule-baseline) 23px,
+      var(--rule-baseline) 24px
+    );
+  }
+
+  .para-gap {
+    height: 20px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  .tweet-body.detail .para-gap { height: 24px; }
+  .para-gap-label {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1;
+    color: var(--gap-band-text);
+    padding: 0 5px;
+    letter-spacing: 0.01em;
+  }
+  .guides-on .para-gap {
+    background: var(--gap-band-bg);
+    border-top: 1px dashed var(--gap-band-border);
+    border-bottom: 1px dashed var(--gap-band-border);
+  }
+  .guides-on .para-gap-label { display: inline-block; }
+
+  .audit-on .tweet-line.runt-warn { background-color: var(--danger-soft); }
+  .audit-on .tweet-line.wall-warn {
+    background-color: var(--warn-soft);
+    box-shadow: inset 2px 0 0 var(--warn);
+  }
+
+  .fold-guide {
+    display: none;
+    position: absolute;
+    left: -52px;
+    right: 0;
+    top: 200px;
+    border-top: 1px dashed var(--accent);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .guides-on .fold-guide.visible { display: block; }
+  .fold-chip {
+    position: absolute;
+    left: 0;
+    top: -9px;
+    background: var(--bg-surface);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 4px;
+    line-height: 13px;
+  }
+
+  /* Calibrated X Article (566px) */
+  .article-card {
+    background: var(--x-bg);
+    color: var(--x-text);
+    border-radius: 14px;
+    padding: 20px 17px 28px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+  .article-flow {
+    width: 566px;
+    position: relative;
+    font-family: var(--font-x);
+    transition: filter 0.22s ease;
+  }
+  .art-title {
+    font-size: 34px;
+    line-height: 44px;
+    font-weight: 800;
+    margin: 10px 0 0;
+    color: var(--x-text);
+    word-wrap: break-word;
+  }
+  .art-h2 {
+    font-size: 26px;
+    line-height: 36px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--x-text);
+  }
+  .art-p {
+    font-size: 17px;
+    line-height: 28px;
+    margin: 0;
+    color: var(--x-text);
+    word-wrap: break-word;
+    border-radius: 4px;
+  }
+  .guides-on .art-p {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      var(--rule-baseline) 27px,
+      var(--rule-baseline) 28px
+    );
+  }
+  .art-bq {
+    width: 525.5px;
+    font-size: 17px;
+    line-height: 28px;
+    margin: 0;
+    padding-left: 27px;
+    border-left: 3px solid var(--x-quote-border);
+    color: var(--x-muted);
+  }
+  .art-ul {
+    font-size: 17px;
+    line-height: 28px;
+    margin: 0;
+    padding-left: 24px;
+  }
+  .art-ul li { margin-bottom: 6px; }
+  .art-gap {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  .guides-on .art-gap {
+    background: var(--gap-band-bg);
+    border-top: 1px dashed var(--gap-band-border);
+    border-bottom: 1px dashed var(--gap-band-border);
+  }
+  .guides-on .art-gap .para-gap-label { display: inline-block; }
+
+  .article-flow code {
+    background: var(--x-code-bg);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 15px;
+    font-family: var(--font-mono);
+  }
+  .audit-on .art-p.wall-warn,
+  .audit-on .art-bq.wall-warn {
+    background-color: var(--warn-soft);
+    box-shadow: inset 2.5px 0 0 var(--warn);
+    padding-left: 6px;
+  }
+
+  .hazard-box {
+    width: 600px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 12px;
+    line-height: 1.55;
+    display: none;
+  }
+  .hazard-box.show { display: block; }
+
+  /* Floating bottom frosted dock centered under specimen */
+  .dock {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    background: var(--bg-dock);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-dock);
+    z-index: 40;
+  }
+
+  .dock-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .dock-btn:hover {
+    background: var(--bg-control-hover);
+    color: var(--ink);
+  }
+  .dock-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 550;
+  }
+  .dock-btn.mode-active {
+    background: var(--bg-control-hover);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .dock-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-strong);
+    margin: 0 3px;
+  }
+
+  /* Cuvii-style bottom-right floating Settings trigger + frosted popover */
+  .settings-trigger {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: none;
+    background: var(--bg-dock);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-dock);
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 42;
+    transition: all 0.15s ease;
+  }
+  .settings-trigger:hover,
+  .settings-trigger.open {
+    color: var(--ink);
+    background: var(--bg-surface);
+  }
+
+  .settings-popover {
+    position: absolute;
+    right: 14px;
+    bottom: 62px;
+    width: 276px;
+    background: var(--bg-popover);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-radius: 16px;
+    box-shadow: var(--shadow-popover);
+    padding: 15px 16px 14px;
+    z-index: 45;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .settings-popover.open { display: flex; }
+
+  .pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pop-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pop-reset {
+    border: none;
+    background: transparent;
+    color: var(--ink-subtle);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .pop-reset:hover { color: var(--ink); background: var(--bg-control); }
+
+  .pop-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .pop-label {
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--ink-subtle);
+    letter-spacing: 0.02em;
+  }
+
+  .pop-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .pop-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg-control);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.14s ease;
+  }
+  .pop-input:focus { border-color: var(--accent-border); }
+
+  .choice-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .choice-row.tints {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .choice-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-control);
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+  .choice-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+  .choice-btn.active {
+    background: var(--bg-surface);
+    color: var(--ink);
+    border-color: var(--accent-border);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.06);
+  }
+
+  .tint-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid oklch(0.2 0 0 / 0.15);
+    flex: 0 0 10px;
+  }
+
+  /* Josh bespoke designer colophon stamp inside Settings */
+  .pop-colophon {
+    padding-top: 11px;
+    border-top: 1px dashed var(--rule-dashed);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stamp-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stamp-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .stamp-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .stamp-link {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-subtle);
+    text-decoration: none;
+  }
+  .stamp-link:hover { color: var(--accent); }
+  .stamp-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-subtle);
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--bg-control);
+    border: 1px solid var(--border);
+  }
+
+  .offscreen-measurer {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    background: var(--ink);
+    color: var(--bg-surface);
+    font-size: 12px;
+    font-weight: 550;
+    padding: 7px 14px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.18s ease;
+    z-index: 60;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 980px) {
+    html, body { overflow: auto; }
+    .shell { height: auto; min-height: 100vh; padding: 0 10px 84px; }
+    .plate { flex-direction: column; }
+    .composer-card { width: 100%; max-width: none; min-width: 0; height: 42vh; }
+    .brand-desc, .brand-sep, .brand-by { display: none; }
+    .dock { position: fixed; bottom: 16px; }
+    .settings-trigger { position: fixed; right: 14px; bottom: 16px; }
+    .settings-popover { position: fixed; right: 14px; bottom: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="header">
+    <div class="brand">
+      <!-- Josh bespoke geometric lead-type 'J.' emblem -->
+      <span class="jot-emblem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <!-- subtle typographic registration ticks -->
+          <path d="M3 4.5H5.5M14.5 4.5H17M3 15.5H5.5" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-linecap="round"/>
+          <!-- geometric sculpted J -->
+          <path d="M11.6 4.5V12.1C11.6 14.1 10.2 15.4 8.2 15.4C6.7 15.4 5.7 14.7 5.2 13.7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- typographic proof dot -->
+          <circle cx="15.2" cy="14.6" r="1.45" fill="#7DA8FF"/>
+        </svg>
+      </span>
+      <span class="brand-name">Jot</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-desc">实测校准排版样张</span>
+      <a class="brand-by" href="https://x.com/ohmyjosh_ai" target="_blank" rel="noopener">by @ohmyjosh_ai</a>
+    </div>
+
+    <div class="header-right">
+      <div class="live-pills" id="live-pills"></div>
+      <button id="btn-copy" class="copy-btn" type="button">复制成稿</button>
+    </div>
+  </header>
+
+  <main class="plate">
+    <section class="composer-card">
+      <div class="card-bar">
+        <span class="card-bar-title" id="composer-title">推文编辑 · 纯文本</span>
+        <div class="card-bar-tools">
+          <button id="btn-format" class="ghost-btn" type="button" title="补中英文空格、去%前空格、清多余空行">格式化</button>
+          <button id="btn-sample" class="ghost-btn" type="button" title="载入排版示例">示例</button>
+          <button id="btn-clear" class="ghost-btn" type="button">清空</button>
+        </div>
+      </div>
+
+      <div class="title-box" id="title-box">
+        <textarea id="article-title" class="title-area" rows="2" placeholder="输入长文标题..."></textarea>
+      </div>
+
+      <textarea id="editor" class="composer-area" spellcheck="false" placeholder="在此粘贴或直接编写内容，右侧实时同步真实排版..."></textarea>
+
+      <div class="composer-foot">
+        <span id="foot-rhythm"></span>
+        <a class="colophon-link" href="https://x.com/ohmyjosh_ai" target="_blank" rel="noopener">Crafted by Josh ↗</a>
+      </div>
+    </section>
+
+    <section class="specimen-pane">
+      <div class="specimen-bar">
+        <div class="view-tabs" id="view-tabs">
+          <button data-view="web" class="active" type="button">Web 518px</button>
+          <button data-view="mobile" type="button">手机 306px</button>
+          <button data-view="both" type="button">双端对比</button>
+          <button data-view="detail" type="button">详情 566px</button>
+        </div>
+
+        <div class="caliper-readout">
+          <span id="caliper-text">518 px · 15/20 · 约 34 字/行</span>
+          <button id="caliper-reset" class="caliper-reset" type="button">重置宽度</button>
+        </div>
+      </div>
+
+      <div class="specimen-scroll guides-on audit-on" id="specimen-scroll">
+        <div class="stage" id="stage"></div>
+      </div>
+
+      <!-- Cuvii-inspired floating bottom typography dock -->
+      <nav class="dock" aria-label="排版控制栏">
+        <button id="dock-post" class="dock-btn mode-active" type="button">普通推文</button>
+        <button id="dock-article" class="dock-btn" type="button">长文模式</button>
+        <span class="dock-sep"></span>
+        <button id="dock-guides" class="dock-btn active" type="button" title="显示 Cuvii 栏宽虚线、基线与段距标尺">|-| 辅助线</button>
+        <button id="dock-squint" class="dock-btn" type="button" title="版面灰度视检：柔化文字以观察留白与密度节奏">◐ 版面灰度</button>
+        <button id="dock-audit" class="dock-btn active" type="button" title="高亮孤字与过密灰墙">孤字检查</button>
+        <span class="dock-sep"></span>
+        <button id="dock-theme" class="dock-btn" type="button" title="切换浅色 / 纯黑">☾ 深色</button>
+      </nav>
+
+      <!-- Cuvii-style bottom-right Settings trigger & frosted popover -->
+      <button id="settings-trigger" class="settings-trigger" type="button" aria-label="偏好设置" title="偏好与署名设置">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+          <circle cx="5.5" cy="4.5" r="1.5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.35"/>
+          <circle cx="10.5" cy="8" r="1.5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.35"/>
+          <circle cx="6.5" cy="11.5" r="1.5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.35"/>
+        </svg>
+      </button>
+
+      <div id="settings-popover" class="settings-popover" role="dialog" aria-label="Jot 偏好设置">
+        <div class="pop-head">
+          <span class="pop-title">样张设置</span>
+          <button id="pop-reset" class="pop-reset" type="button">恢复默认</button>
+        </div>
+
+        <div class="pop-section">
+          <span class="pop-label">预览身份（可改为你自己的名字）</span>
+          <div class="pop-field-row">
+            <input id="pref-name" class="pop-input" type="text" placeholder="昵称" maxlength="24" />
+            <input id="pref-handle" class="pop-input" type="text" placeholder="@handle" maxlength="28" />
+          </div>
+        </div>
+
+        <div class="pop-section">
+          <span class="pop-label">头像徽标</span>
+          <div class="choice-row" id="avatar-choices">
+            <button data-avatar="jot" class="choice-btn" type="button">铅字 J</button>
+            <button data-avatar="panda" class="choice-btn" type="button">极简熊猫</button>
+            <button data-avatar="initial" class="choice-btn" type="button">首字母</button>
+          </div>
+        </div>
+
+        <div class="pop-section">
+          <span class="pop-label">纸面微染色</span>
+          <div class="choice-row tints" id="tint-choices">
+            <button data-tint="neutral" class="choice-btn" type="button"><span class="tint-dot" style="background:#ececec"></span>素纸</button>
+            <button data-tint="slate" class="choice-btn" type="button"><span class="tint-dot" style="background:#dde4f2"></span>雾蓝</button>
+            <button data-tint="warm" class="choice-btn" type="button"><span class="tint-dot" style="background:#efe8db"></span>暖砂</button>
+            <button data-tint="sage" class="choice-btn" type="button"><span class="tint-dot" style="background:#dfebe4"></span>松烟</button>
+          </div>
+        </div>
+
+        <div class="pop-colophon">
+          <div class="stamp-left">
+            <span class="jot-emblem" style="width:24px;height:24px;border-radius:6px;flex:0 0 24px;" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                <path d="M11.6 4.5V12.1C11.6 14.1 10.2 15.4 8.2 15.4C6.7 15.4 5.7 14.7 5.2 13.7" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+                <circle cx="15.2" cy="14.6" r="1.5" fill="#7DA8FF"/>
+              </svg>
+            </span>
+            <div class="stamp-meta">
+              <span class="stamp-title">Jot · Crafted by Josh</span>
+              <a class="stamp-link" href="https://x.com/ohmyjosh_ai" target="_blank" rel="noopener">@ohmyjosh_ai ↗</a>
+            </div>
+          </div>
+          <a class="stamp-badge" href="https://github.com/ohmyjoooooosh-commits/jot" target="_blank" rel="noopener" style="text-decoration:none;">MIT</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="offscreen-measurer" id="offscreen"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "jot_specimen_v1";
+
+const PRESET_WIDTHS = {
+  web: 518,
+  mobile: 306,
+  detail: 566,
+  article: 566,
+};
+
+const DEFAULT_POST = `每日一个代理 / VPS 大白话知识点：去程和回程的区别
+
+买 VPS 光看 ping 延迟，十有八九要踩坑。
+数据出国经常不走回头路，去和回压根不是同一条道。
+
+你发请求给国外 VPS，叫去程；
+VPS 把网页和视频传回你手机，叫回程。
+
+拿网购打个比方就明白了。
+去程，是你给卖家发一句“老板发货”，就四个字，慢半拍真无所谓。
+回程，是卖家给你拉回来三大箱 4K 视频和大图，平时刷推看剧，90% 以上的流量全压在这趟车上。
+
+挑机器最容易在这栽俩跟头：
+有的便宜机去程直连、回程偷偷绕半个地球，白天 ping 挺美，晚高峰刷个视频直接转圈。
+三网回程也各走各的，别光看别人晒图跟风，人家移动跑飞起，你联通可能卡成 PPT。
+
+买前别光 ping，先查自家宽带的回程路由。
+去程只是动嘴下单，回程才是拉货回家。
+
+上期聊了 DNS 污染和 Fake-IP：海鲜馆挑龙虾被掉包成死鱼，Fake-IP 则是迎宾先发号牌，进屋后厨再真安排。`;
+
+const DEFAULT_ARTICLE_TITLE = "晚高峰连测 16 个美国节点：为什么只看 ping 延迟一定会踩坑？";
+const DEFAULT_ARTICLE_BODY = `很多人买 VPS 的第一步，都是拿商家给的测试 IP 跑一遍 ping。看到 160 ms 觉得稳了，直接下单年付，结果晚上八点连刷个图片都要转圈。
+
+问题不在你测错了，在于 ping 只给了你一个被美化过的平均值。
+
+## 为什么白天 160 ms，晚高峰还是卡？
+
+网络不是一条单行道。你发一个网页请求只有几百字节，但服务器传回来的视频流和高清图占了九成以上流量。
+
+有些便宜套餐故意把去程做得很好看，回程却偷偷绕回拥堵的普通民用出口。白天没人抢路，去回都顺畅；一到晚上八点，回程直接堵成停车场。
+
+> 挑机第一铁律：延迟高一点完全能丝滑使用，晚高峰长样本 0% 丢包 + 波动极小才是真正的硬通货。
+
+## 买之前真正该盯的 3 个动作
+
+- **盯自己宽带的回程路由**：电信看 CN2 GIA，联通看 AS9929，移动看 CMIN2，别抄别人不同运营商的作业。
+- **必须压测晚高峰**：晚上 20:00–23:00 连续跑 5 分钟以上，看抖动和丢包率。
+- **顺手查出口干净度**：如果要用 AI 或流媒体，提前查黑名单命中率，省得买完狂弹验证码。`;
+
+const DEFAULT_STATE = {
+  mode: "post",
+  view: "web",
+  theme: "light",
+  tint: "neutral",
+  guides: true,
+  squint: false,
+  audit: true,
+  authorName: "Josh",
+  authorHandle: "@ohmyjosh_ai",
+  avatarStyle: "jot",
+  postText: DEFAULT_POST,
+  articleTitle: DEFAULT_ARTICLE_TITLE,
+  articleBody: DEFAULT_ARTICLE_BODY,
+};
+
+const state = loadState();
+let customWidth = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        ...DEFAULT_STATE,
+        mode: p.mode === "article" ? "article" : "post",
+        view: ["web", "mobile", "both", "detail"].includes(p.view) ? p.view : "web",
+        theme: p.theme === "dark" ? "dark" : "light",
+        tint: ["neutral", "slate", "warm", "sage"].includes(p.tint) ? p.tint : "neutral",
+        guides: p.guides !== false,
+        squint: p.squint === true,
+        audit: p.audit !== false,
+        authorName: typeof p.authorName === "string" && p.authorName.trim() ? p.authorName : DEFAULT_STATE.authorName,
+        authorHandle: typeof p.authorHandle === "string" && p.authorHandle.trim() ? p.authorHandle : DEFAULT_STATE.authorHandle,
+        avatarStyle: ["jot", "panda", "initial"].includes(p.avatarStyle) ? p.avatarStyle : "jot",
+        postText: typeof p.postText === "string" ? p.postText : DEFAULT_POST,
+        articleTitle: typeof p.articleTitle === "string" ? p.articleTitle : DEFAULT_ARTICLE_TITLE,
+        articleBody: typeof p.articleBody === "string" ? p.articleBody : DEFAULT_ARTICLE_BODY,
+      };
+    }
+  } catch (_) {}
+  return { ...DEFAULT_STATE };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+const elEditor = document.getElementById("editor");
+const elTitleBox = document.getElementById("title-box");
+const elTitleInput = document.getElementById("article-title");
+const elComposerTitle = document.getElementById("composer-title");
+const elFootRhythm = document.getElementById("foot-rhythm");
+const elViewTabs = document.getElementById("view-tabs");
+const elCaliperText = document.getElementById("caliper-text");
+const elCaliperReset = document.getElementById("caliper-reset");
+const elSpecimenScroll = document.getElementById("specimen-scroll");
+const elStage = document.getElementById("stage");
+const elLivePills = document.getElementById("live-pills");
+const elOffscreen = document.getElementById("offscreen");
+const elToast = document.getElementById("toast");
+
+const elDockPost = document.getElementById("dock-post");
+const elDockArticle = document.getElementById("dock-article");
+const elDockGuides = document.getElementById("dock-guides");
+const elDockSquint = document.getElementById("dock-squint");
+const elDockAudit = document.getElementById("dock-audit");
+const elDockTheme = document.getElementById("dock-theme");
+
+const elSettingsTrigger = document.getElementById("settings-trigger");
+const elSettingsPopover = document.getElementById("settings-popover");
+const elPrefName = document.getElementById("pref-name");
+const elPrefHandle = document.getElementById("pref-handle");
+const elAvatarChoices = document.getElementById("avatar-choices");
+const elTintChoices = document.getElementById("tint-choices");
+
+let toastTimer = null;
+function showToast(msg) {
+  elToast.textContent = msg;
+  elToast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => elToast.classList.remove("show"), 1700);
+}
+
+function esc(s) {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function normalizePostText(text) {
+  return text.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function formatChineseCopy(text, isPost) {
+  let s = text.replace(/\r\n/g, "\n");
+  if (isPost) {
+    s = s.replace(/^\s*#{1,6}\s+/gm, "");
+    s = s.replace(/\*\*(.+?)\*\*/g, "$1");
+    s = s.replace(/^---\s*$/gm, "");
+  }
+  s = s.replace(/([\u4e00-\u9fa5])([A-Za-z0-9])/g, "$1 $2");
+  s = s.replace(/([A-Za-z0-9])([\u4e00-\u9fa5])/g, "$1 $2");
+  s = s.replace(/(\d)\s+([%°])/g, "$1$2");
+  s = s.replace(/！{2,}/g, "！").replace(/？{2,}/g, "？");
+  s = s.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n");
+  return s.trim();
+}
+
+function renderAvatarHtml() {
+  if (state.avatarStyle === "jot") {
+    return `<div class="x-avatar" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
+        <path d="M11.6 4.5V12.1C11.6 14.1 10.2 15.4 8.2 15.4C6.7 15.4 5.7 14.7 5.2 13.7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="15.2" cy="14.6" r="1.45" fill="#7DA8FF"/>
+      </svg>
+    </div>`;
+  }
+  if (state.avatarStyle === "panda") {
+    return `<div class="x-avatar" style="background:#18181b;" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="8.2" cy="8.2" r="3.2" fill="#e5e7eb"/>
+        <circle cx="19.8" cy="8.2" r="3.2" fill="#e5e7eb"/>
+        <circle cx="14" cy="15.2" r="8.2" fill="#ffffff"/>
+        <!-- cool sunglasses echo for Josh -->
+        <rect x="7.5" y="12.2" width="5.5" height="3.6" rx="1.2" fill="#111827"/>
+        <rect x="15" y="12.2" width="5.5" height="3.6" rx="1.2" fill="#111827"/>
+        <path d="M13 13.6H15" stroke="#111827" stroke-width="1.3"/>
+        <ellipse cx="14" cy="17.8" rx="1.5" ry="1.05" fill="#111827"/>
+      </svg>
+    </div>`;
+  }
+  const ch = (state.authorName.trim() || "J").slice(0, 1).toUpperCase();
+  return `<div class="x-avatar">${esc(ch)}</div>`;
+}
+
+function getVisualLines(el) {
+  const node = el.firstChild;
+  if (!node || node.nodeType !== Node.TEXT_NODE) return [];
+  const text = node.textContent || "";
+  if (!text) return [];
+  const range = document.createRange();
+  const lines = [];
+  let curTop = null;
+  let curStart = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    range.setStart(node, i);
+    range.setEnd(node, i + 1);
+    const rects = range.getClientRects();
+    if (!rects.length) continue;
+    const top = Math.round(rects[0].top);
+    if (curTop === null) {
+      curTop = top;
+      curStart = i;
+    } else if (Math.abs(top - curTop) > 3) {
+      lines.push({ text: text.slice(curStart, i), start: curStart, end: i });
+      curTop = top;
+      curStart = i;
+    }
+  }
+  lines.push({ text: text.slice(curStart), start: curStart, end: text.length });
+  return lines;
+}
+
+function measureSliceWidth(node, start, end) {
+  const r = document.createRange();
+  r.setStart(node, start);
+  r.setEnd(node, end);
+  const rects = r.getClientRects();
+  return rects.length ? Math.round(rects[rects.length - 1].width) : 999;
+}
+
+function buildPostFlowHtml(text, gapPx) {
+  const norm = normalizePostText(text);
+  const paras = norm ? norm.split("\n\n") : [""];
+  const chunks = [];
+  paras.forEach((p, pi) => {
+    const lines = p.split("\n");
+    lines.forEach((l) => {
+      chunks.push(`<div class="tweet-line">${l ? esc(l) : "&nbsp;"}</div>`);
+    });
+    if (pi < paras.length - 1) {
+      chunks.push(`<div class="para-gap"><span class="para-gap-label">段距 ${gapPx}px</span></div>`);
+    }
+  });
+  return { html: chunks.join(""), paraCount: norm ? paras.length : 0 };
+}
+
+function renderPostSpecimen(scope, label, textWidth, isDetail, isMobile, draggable) {
+  const gapPx = isDetail ? 24 : 20;
+  const { html } = buildPostFlowHtml(state.postText, gapPx);
+  const outerWidth = isDetail ? textWidth + 34 : textWidth + 84;
+  const handleHtml = draggable ? `<div class="drag-handle" id="drag-handle" title="左右拖动测试不同栏宽下的折行"><div class="drag-pill"></div></div>` : "";
+  const avatarHtml = renderAvatarHtml();
+  const displayName = esc(state.authorName.trim() || "Josh");
+  const rawHandle = state.authorHandle.trim() || "@ohmyjosh_ai";
+  const displayHandle = esc(rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle);
+
+  if (isDetail) {
+    return `
+      <div class="specimen-col">
+        <div class="specimen-meta-row">
+          <span>${label}</span>
+          <span class="specimen-meta-mono" id="status-${scope}"></span>
+        </div>
+        <div class="x-card-shell">
+          <div class="x-card" style="width:${outerWidth}px">
+            <div class="x-detail-head">
+              ${avatarHtml}
+              <div>
+                <div class="x-name" style="font-size:15px;line-height:20px;">${displayName}</div>
+                <div class="x-handle" style="font-size:14px;line-height:18px;">${displayHandle}</div>
+              </div>
+            </div>
+            <div class="tweet-body detail" id="body-${scope}" style="width:${textWidth}px">
+              ${html}
+            </div>
+          </div>
+          ${handleHtml}
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="specimen-col">
+      <div class="specimen-meta-row">
+        <span>${label}</span>
+        <span class="specimen-meta-mono" id="status-${scope}"></span>
+      </div>
+      <div class="x-card-shell">
+        <div class="x-card ${isMobile ? "mobile-frame" : ""}" style="width:${outerWidth}px">
+          <div class="x-row">
+            ${avatarHtml}
+            <div class="x-col" style="width:${textWidth}px">
+              <div class="x-header"><span class="x-name">${displayName}</span><span class="x-handle">${displayHandle} · 刚刚</span></div>
+              <div class="tweet-body" id="body-${scope}">
+                ${html}
+                <div class="fold-guide" id="fold-${scope}"><span class="fold-chip">200px</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${handleHtml}
+      </div>
+    </div>`;
+}
+
+function auditTweetBody(bodyEl, foldEl, wallLimit, runtPxLimit) {
+  if (!bodyEl) return { runts: 0, walls: 0, totalLines: 0, height: 0 };
+  const height = Math.round(bodyEl.getBoundingClientRect().height);
+  if (foldEl) foldEl.classList.toggle("visible", height > 200);
+
+  let runts = 0;
+  let walls = 0;
+  let totalLines = 0;
+
+  bodyEl.querySelectorAll(".tweet-line").forEach((el) => {
+    const vlines = getVisualLines(el);
+    totalLines += vlines.length;
+    el.classList.remove("runt-warn", "wall-warn");
+    el.removeAttribute("title");
+
+    const notes = [];
+    if (vlines.length >= 2 && el.firstChild) {
+      const last = vlines[vlines.length - 1];
+      const trimmed = last.text.trim();
+      if (trimmed.length > 0) {
+        const w = measureSliceWidth(el.firstChild, last.start, last.end);
+        if (w <= runtPxLimit) {
+          runts++;
+          el.classList.add("runt-warn");
+          notes.push(`孤字「${trimmed}」(${w}px)`);
+        }
+      }
+    }
+    if (vlines.length >= wallLimit) {
+      walls++;
+      el.classList.add("wall-warn");
+      notes.push(`单段 ${vlines.length} 行偏密`);
+    }
+    if (notes.length) el.setAttribute("title", notes.join(" · "));
+  });
+
+  return { runts, walls, totalLines, height };
+}
+
+function measureOffscreenPost(widthPx, wallLimit, runtPxLimit) {
+  const { html } = buildPostFlowHtml(state.postText, 20);
+  elOffscreen.innerHTML = `<div class="tweet-body" style="width:${widthPx}px">${html}</div>`;
+  return auditTweetBody(elOffscreen.firstElementChild, null, wallLimit, runtPxLimit);
+}
+
+function inlineMd(s) {
+  let out = esc(s);
+  out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+  return out;
+}
+
+function renderArticle() {
+  const title = state.articleTitle.trim() || "未命名长文";
+  const raw = state.articleBody.replace(/\r\n/g, "\n").trim();
+  const lines = raw ? raw.split("\n") : [];
+
+  const blocks = [];
+  let paraBuf = [];
+  let listBuf = [];
+
+  const flushPara = () => {
+    if (paraBuf.length) {
+      blocks.push(`<p class="art-p" data-art-block>${paraBuf.map(inlineMd).join("<br>")}</p>`);
+      paraBuf = [];
+    }
+  };
+  const flushList = () => {
+    if (listBuf.length) {
+      blocks.push(`<ul class="art-ul">${listBuf.map((x) => `<li>${inlineMd(x)}</li>`).join("")}</ul>`);
+      listBuf = [];
+    }
+  };
+
+  for (const line of lines) {
+    const s = line.trim();
+    if (!s) { flushPara(); flushList(); continue; }
+    if (s.startsWith("## ")) { flushPara(); flushList(); blocks.push(`<h2 class="art-h2">${inlineMd(s.slice(3))}</h2>`); continue; }
+    if (s.startsWith("> ")) { flushPara(); flushList(); blocks.push(`<blockquote class="art-bq" data-art-block>${inlineMd(s.slice(2))}</blockquote>`); continue; }
+    if (/^(\d+\.\s+|-\s+)/.test(s)) { flushPara(); listBuf.push(s.replace(/^(\d+\.\s+|-\s+)/, "")); continue; }
+    flushList();
+    paraBuf.push(s);
+  }
+  flushPara();
+  flushList();
+
+  const spacedBlocks = blocks.join(`<div class="art-gap"><span class="para-gap-label">段距 28px</span></div>`);
+
+  const hazards = [];
+  if (/\*["“][^*"”]+["”]\*/.test(raw)) hazards.push('斜体包引号 (*"..."*) 贴进长文编辑器会露出星号');
+  if (/\*\*`[^`]+`\*\*/.test(raw)) hazards.push('加粗包行内代码 (**`code`**) 贴进富文本易崩坏');
+  if (/^\s*---\s*$/m.test(raw)) hazards.push("包含 --- 分割线，建议改用空行或 ## H2 呼吸");
+  if (/^\s*#\s+/m.test(raw)) hazards.push("正文包含 # H1（长文标题独立，正文请用 ## H2）");
+
+  const artWidth = customWidth ?? PRESET_WIDTHS.article;
+  elCaliperText.textContent = `${artWidth} px · 17/28 · 约 ${Math.floor(artWidth / 17)} 字/行`;
+  elCaliperReset.classList.toggle("show", customWidth !== null);
+
+  elStage.innerHTML = `
+    <div class="specimen-col">
+      <div class="specimen-meta-row" style="width:${artWidth + 34}px">
+        <span>长文样张 · Title 34/44 · H2 26/36 · Body 17/28</span>
+        <span class="specimen-meta-mono" id="status-article"></span>
+      </div>
+      <div class="hazard-box ${hazards.length && state.audit ? "show" : ""}" style="width:${artWidth + 34}px">
+        ${hazards.map((h) => `<div>⚠ ${esc(h)}</div>`).join("")}
+      </div>
+      <div class="x-card-shell">
+        <article class="article-card" style="width:${artWidth + 34}px">
+          <div class="article-flow" style="width:${artWidth}px">
+            <h1 class="art-title">${esc(title)}</h1>
+            <div class="art-gap"><span class="para-gap-label">段距 28px</span></div>
+            ${spacedBlocks || '<p class="art-p" style="color:var(--x-muted)">在左侧输入正文开始预览...</p>'}
+          </div>
+        </article>
+        <div class="drag-handle" id="drag-handle" title="左右拖动测试不同栏宽下的折行"><div class="drag-pill"></div></div>
+      </div>
+    </div>`;
+
+  let walls = 0;
+  elStage.querySelectorAll("[data-art-block]").forEach((el) => {
+    const h = Math.round(el.getBoundingClientRect().height);
+    const lcount = Math.round(h / 28);
+    if (lcount >= 5) {
+      walls++;
+      el.classList.add("wall-warn");
+      el.setAttribute("title", `单段 ${lcount} 行偏密，建议拆短`);
+    }
+  });
+
+  const statusEl = document.getElementById("status-article");
+  if (statusEl) {
+    statusEl.textContent = walls === 0 && hazards.length === 0
+      ? `0 灰墙 · 粘贴安全`
+      : `${walls} 灰墙 · ${hazards.length} 风险`;
+  }
+
+  const chars = (title + raw).replace(/\s+/g, "").length;
+  elLivePills.innerHTML = `
+    <span class="metric-pill">${chars} 字 · 约 ${Math.max(1, Math.round(chars / 400))} 分钟</span>
+    <span class="metric-pill ${walls + hazards.length === 0 ? "ok" : "warn"}">${walls + hazards.length === 0 ? "排版安全" : `${walls} 灰墙 / ${hazards.length} 风险`}</span>`;
+  elFootRhythm.textContent = `${blocks.length} 个排版块 · 段距 28px`;
+
+  bindDragHandle(artWidth, 360, 680);
+}
+
+function bindDragHandle(startW, minW, maxW) {
+  const handle = document.getElementById("drag-handle");
+  if (!handle) return;
+  handle.onpointerdown = (e) => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("dragging");
+    const startX = e.clientX;
+    const baseW = startW;
+
+    const onMove = (ev) => {
+      const next = Math.max(minW, Math.min(maxW, Math.round(baseW + (ev.clientX - startX))));
+      if (next !== customWidth) {
+        customWidth = next;
+        scheduleRender();
+      }
+    };
+    const onUp = () => {
+      handle.classList.remove("dragging");
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onUp);
+    };
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onUp);
+  };
+}
+
+let rafId = null;
+function scheduleRender() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(render);
+}
+
+function syncSettingsUi() {
+  elPrefName.value = state.authorName;
+  elPrefHandle.value = state.authorHandle;
+  elAvatarChoices.querySelectorAll("button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.avatar === state.avatarStyle);
+  });
+  elTintChoices.querySelectorAll("button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tint === state.tint);
+  });
+}
+
+function render() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.documentElement.setAttribute("data-tint", state.tint);
+  elDockTheme.textContent = state.theme === "dark" ? "☼ 浅色" : "☾ 深色";
+  elDockPost.classList.toggle("mode-active", state.mode === "post");
+  elDockArticle.classList.toggle("mode-active", state.mode === "article");
+  elDockGuides.classList.toggle("active", state.guides);
+  elDockSquint.classList.toggle("active", state.squint);
+  elDockAudit.classList.toggle("active", state.audit);
+
+  elSpecimenScroll.classList.toggle("guides-on", state.guides);
+  elSpecimenScroll.classList.toggle("squint-on", state.squint);
+  elSpecimenScroll.classList.toggle("audit-on", state.audit);
+
+  elTitleBox.classList.toggle("show", state.mode === "article");
+  elViewTabs.style.display = state.mode === "post" ? "inline-flex" : "none";
+
+  syncSettingsUi();
+
+  if (state.mode === "article") {
+    elComposerTitle.textContent = "长文编辑 · Markdown 富文本";
+    renderArticle();
+    return;
+  }
+
+  elComposerTitle.textContent = "推文编辑 · 纯文本";
+  elViewTabs.querySelectorAll("button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === state.view);
+  });
+
+  const isSingle = state.view !== "both";
+  const activePreset = PRESET_WIDTHS[state.view] || 518;
+  const activeW = isSingle && customWidth !== null ? customWidth : activePreset;
+  const fontSize = state.view === "detail" ? 17 : 15;
+  const lineH = state.view === "detail" ? 24 : 20;
+
+  if (state.view === "both") {
+    elCaliperText.textContent = `Web 518px · 手机 306px · 15/20`;
+    elCaliperReset.classList.remove("show");
+  } else {
+    elCaliperText.textContent = `${activeW} px · ${fontSize}/${lineH} · 约 ${Math.floor(activeW / fontSize)} 字/行`;
+    elCaliperReset.classList.toggle("show", customWidth !== null);
+  }
+
+  let stageHtml = "";
+  if (state.view === "web") {
+    stageHtml = renderPostSpecimen("web", "桌面信息流", activeW, false, false, true);
+  } else if (state.view === "mobile") {
+    stageHtml = renderPostSpecimen("mobile", "手机 App", activeW, false, true, true);
+  } else if (state.view === "detail") {
+    stageHtml = renderPostSpecimen("detail", "帖子详情页", activeW, true, false, true);
+  } else {
+    stageHtml =
+      renderPostSpecimen("web", "桌面信息流 · 518px", 518, false, false, false) +
+      renderPostSpecimen("mobile", "手机 App · 306px", 306, false, true, false);
+  }
+  elStage.innerHTML = stageHtml;
+
+  let webRes = null;
+  let mobRes = null;
+
+  if (document.getElementById("body-web")) {
+    webRes = auditTweetBody(document.getElementById("body-web"), document.getElementById("fold-web"), 4, 52);
+    const s = document.getElementById("status-web");
+    if (s) s.textContent = `${webRes.totalLines} 行 · ${webRes.runts} 孤字 · ${webRes.walls} 灰墙`;
+  }
+  if (document.getElementById("body-mobile")) {
+    mobRes = auditTweetBody(document.getElementById("body-mobile"), document.getElementById("fold-mobile"), 5, 52);
+    const s = document.getElementById("status-mobile");
+    if (s) s.textContent = `${mobRes.totalLines} 行 · ${mobRes.runts} 孤字 · ${mobRes.walls} 灰墙`;
+  }
+  if (document.getElementById("body-detail")) {
+    const detRes = auditTweetBody(document.getElementById("body-detail"), null, 4, 58);
+    const s = document.getElementById("status-detail");
+    if (s) s.textContent = `${detRes.totalLines} 行 · ${detRes.runts} 孤字 · ${detRes.walls} 灰墙`;
+  }
+
+  if (!webRes || (state.view === "web" && customWidth !== null)) {
+    webRes = measureOffscreenPost(518, 4, 52);
+  }
+  if (!mobRes || (state.view === "mobile" && customWidth !== null)) {
+    mobRes = measureOffscreenPost(306, 5, 52);
+  }
+
+  const chars = state.postText.replace(/\s+/g, "").length;
+  const paras = normalizePostText(state.postText) ? normalizePostText(state.postText).split("\n\n").length : 0;
+
+  elLivePills.innerHTML = `
+    <span class="metric-pill">${chars} 字</span>
+    <span class="metric-pill clickable ${webRes.runts === 0 ? "ok" : "warn"}" data-jump="web" title="点击切换到 Web 518px 视图">Web ${webRes.runts} 孤字</span>
+    <span class="metric-pill clickable ${mobRes.runts === 0 ? "ok" : "warn"}" data-jump="mobile" title="点击切换到手机 306px 视图">手机 ${mobRes.runts} 孤字</span>`;
+
+  elFootRhythm.textContent = `${paras} 组意群 · Web ${webRes.totalLines} 行 / 手机 ${mobRes.totalLines} 行`;
+
+  if (isSingle) bindDragHandle(activeW, 260, 620);
+}
+
+function syncInputs() {
+  if (state.mode === "post") {
+    elEditor.value = state.postText;
+  } else {
+    elTitleInput.value = state.articleTitle;
+    elEditor.value = state.articleBody;
+  }
+}
+
+elEditor.addEventListener("input", () => {
+  if (state.mode === "post") state.postText = elEditor.value;
+  else state.articleBody = elEditor.value;
+  saveState();
+  scheduleRender();
+});
+
+elTitleInput.addEventListener("input", () => {
+  state.articleTitle = elTitleInput.value;
+  saveState();
+  scheduleRender();
+});
+
+elViewTabs.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-view]");
+  if (!b) return;
+  state.view = b.dataset.view;
+  customWidth = null;
+  saveState();
+  render();
+});
+
+elLivePills.addEventListener("click", (e) => {
+  const pill = e.target.closest("[data-jump]");
+  if (!pill || state.mode !== "post") return;
+  state.view = pill.dataset.jump;
+  customWidth = null;
+  saveState();
+  render();
+});
+
+elCaliperReset.addEventListener("click", () => {
+  customWidth = null;
+  render();
+});
+
+elDockPost.addEventListener("click", () => {
+  state.mode = "post";
+  customWidth = null;
+  syncInputs();
+  saveState();
+  render();
+});
+
+elDockArticle.addEventListener("click", () => {
+  state.mode = "article";
+  customWidth = null;
+  syncInputs();
+  saveState();
+  render();
+});
+
+elDockGuides.addEventListener("click", () => {
+  state.guides = !state.guides;
+  saveState();
+  render();
+});
+
+elDockSquint.addEventListener("click", () => {
+  state.squint = !state.squint;
+  saveState();
+  render();
+});
+
+elDockAudit.addEventListener("click", () => {
+  state.audit = !state.audit;
+  saveState();
+  render();
+});
+
+elDockTheme.addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState();
+  render();
+});
+
+// Settings popover events
+elSettingsTrigger.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const isOpen = elSettingsPopover.classList.toggle("open");
+  elSettingsTrigger.classList.toggle("open", isOpen);
+});
+
+elSettingsPopover.addEventListener("click", (e) => e.stopPropagation());
+
+document.addEventListener("click", () => {
+  elSettingsPopover.classList.remove("open");
+  elSettingsTrigger.classList.remove("open");
+});
+
+elPrefName.addEventListener("input", () => {
+  state.authorName = elPrefName.value || "Josh";
+  saveState();
+  scheduleRender();
+});
+
+elPrefHandle.addEventListener("input", () => {
+  state.authorHandle = elPrefHandle.value || "@ohmyjosh_ai";
+  saveState();
+  scheduleRender();
+});
+
+elAvatarChoices.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-avatar]");
+  if (!b) return;
+  state.avatarStyle = b.dataset.avatar;
+  saveState();
+  render();
+});
+
+elTintChoices.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tint]");
+  if (!b) return;
+  state.tint = b.dataset.tint;
+  saveState();
+  render();
+});
+
+document.getElementById("pop-reset").addEventListener("click", () => {
+  state.authorName = DEFAULT_STATE.authorName;
+  state.authorHandle = DEFAULT_STATE.authorHandle;
+  state.avatarStyle = DEFAULT_STATE.avatarStyle;
+  state.tint = DEFAULT_STATE.tint;
+  state.theme = "light";
+  customWidth = null;
+  saveState();
+  render();
+  showToast("已恢复默认样张设置");
+});
+
+document.getElementById("btn-format").addEventListener("click", () => {
+  if (state.mode === "post") {
+    state.postText = formatChineseCopy(state.postText, true);
+    elEditor.value = state.postText;
+  } else {
+    state.articleTitle = formatChineseCopy(state.articleTitle, false);
+    state.articleBody = formatChineseCopy(state.articleBody, false);
+    elTitleInput.value = state.articleTitle;
+    elEditor.value = state.articleBody;
+  }
+  saveState();
+  render();
+  showToast("已完成格式化 ✓");
+});
+
+document.getElementById("btn-sample").addEventListener("click", () => {
+  if (state.mode === "post") {
+    state.postText = DEFAULT_POST;
+    elEditor.value = state.postText;
+  } else {
+    state.articleTitle = DEFAULT_ARTICLE_TITLE;
+    state.articleBody = DEFAULT_ARTICLE_BODY;
+    elTitleInput.value = state.articleTitle;
+    elEditor.value = state.articleBody;
+  }
+  saveState();
+  render();
+  showToast("已恢复排版示例");
+});
+
+document.getElementById("btn-clear").addEventListener("click", () => {
+  if (state.mode === "post") {
+    state.postText = "";
+    elEditor.value = "";
+  } else {
+    state.articleTitle = "";
+    state.articleBody = "";
+    elTitleInput.value = "";
+    elEditor.value = "";
+  }
+  saveState();
+  render();
+  elEditor.focus();
+});
+
+document.getElementById("btn-copy").addEventListener("click", async () => {
+  const payload = state.mode === "post"
+    ? normalizePostText(state.postText)
+    : `${state.articleTitle.trim()}\n\n${state.articleBody.trim()}`;
+  try {
+    await navigator.clipboard.writeText(payload);
+    showToast("已复制到剪贴板 ✓");
+  } catch (_) {
+    elEditor.select();
+    document.execCommand("copy");
+    showToast("已复制 ✓");
+  }
+});
+
+syncInputs();
+render();
+</script>
+</body>
+</html>

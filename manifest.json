@@ -1,0 +1,9 @@
+{
+  "name": "Jot — 排版样张",
+  "short_name": "Jot",
+  "description": "Calibrated real-time typography specimen workbench by Josh (@ohmyjosh_ai)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#141414"
+}
