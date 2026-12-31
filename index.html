@@ -1459,20 +1459,24 @@ function getVisualLines(el) {
   let curTop = null;
   let curStart = 0;
 
-  for (let i = 0; i < text.length; i++) {
+  for (let i = 0; i < text.length; ) {
+    const cp = text.codePointAt(i);
+    const step = cp > 0xFFFF ? 2 : 1;
     range.setStart(node, i);
-    range.setEnd(node, i + 1);
+    range.setEnd(node, i + step);
     const rects = range.getClientRects();
-    if (!rects.length) continue;
-    const top = Math.round(rects[0].top);
-    if (curTop === null) {
-      curTop = top;
-      curStart = i;
-    } else if (Math.abs(top - curTop) > 3) {
-      lines.push({ text: text.slice(curStart, i), start: curStart, end: i });
-      curTop = top;
-      curStart = i;
+    if (rects.length) {
+      const top = Math.round(rects[0].top);
+      if (curTop === null) {
+        curTop = top;
+        curStart = i;
+      } else if (Math.abs(top - curTop) > 3) {
+        lines.push({ text: text.slice(curStart, i), start: curStart, end: i });
+        curTop = top;
+        curStart = i;
+      }
     }
+    i += step;
   }
   lines.push({ text: text.slice(curStart), start: curStart, end: text.length });
   return lines;
@@ -1611,9 +1615,13 @@ function measureOffscreenPost(widthPx, wallLimit, runtPxLimit) {
 }
 
 function inlineMd(s) {
-  let out = esc(s);
+  const codeSpans = [];
+  let out = esc(s).replace(/`([^`]+)`/g, (_, code) => {
+    const idx = codeSpans.push(`<code>${code}</code>`) - 1;
+    return `\u0000CODE${idx}\u0000`;
+  });
   out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+  out = out.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSpans[Number(idx)]);
   return out;
 }
 
@@ -1748,14 +1756,23 @@ function bindDragHandle(startW, minW, maxW) {
 }
 
 let rafId = null;
+let debounceId = null;
 function scheduleRender() {
+  if (debounceId) clearTimeout(debounceId);
   if (rafId) cancelAnimationFrame(rafId);
-  rafId = requestAnimationFrame(render);
+  const len = state.mode === "post" ? state.postText.length : state.articleBody.length;
+  if (len > 800) {
+    debounceId = setTimeout(() => {
+      rafId = requestAnimationFrame(render);
+    }, 60);
+  } else {
+    rafId = requestAnimationFrame(render);
+  }
 }
 
 function syncSettingsUi() {
-  elPrefName.value = state.authorName;
-  elPrefHandle.value = state.authorHandle;
+  if (document.activeElement !== elPrefName) elPrefName.value = state.authorName;
+  if (document.activeElement !== elPrefHandle) elPrefHandle.value = state.authorHandle;
   elAvatarChoices.querySelectorAll("button").forEach((b) => {
     b.classList.toggle("active", b.dataset.avatar === state.avatarStyle);
   });
@@ -1968,13 +1985,13 @@ document.addEventListener("click", () => {
 });
 
 elPrefName.addEventListener("input", () => {
-  state.authorName = elPrefName.value || "Josh";
+  state.authorName = elPrefName.value;
   saveState();
   scheduleRender();
 });
 
 elPrefHandle.addEventListener("input", () => {
-  state.authorHandle = elPrefHandle.value || "@ohmyjosh_ai";
+  state.authorHandle = elPrefHandle.value;
   saveState();
   scheduleRender();
 });
@@ -2052,18 +2069,35 @@ document.getElementById("btn-clear").addEventListener("click", () => {
   elEditor.focus();
 });
 
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
 document.getElementById("btn-copy").addEventListener("click", async () => {
   const payload = state.mode === "post"
     ? normalizePostText(state.postText)
     : `${state.articleTitle.trim()}\n\n${state.articleBody.trim()}`;
-  try {
-    await navigator.clipboard.writeText(payload);
-    showToast("已复制到剪贴板 ✓");
-  } catch (_) {
-    elEditor.select();
-    document.execCommand("copy");
-    showToast("已复制 ✓");
-  }
+  const ok = await copyTextSafe(payload);
+  showToast(ok ? "已复制到剪贴板 ✓" : "复制失败，请手动全选复制");
 });
 
 function buildAiPolishPrompt() {
@@ -2116,12 +2150,8 @@ ${normalizePostText(state.postText)}`;
 
 document.getElementById("btn-ai-prompt").addEventListener("click", async () => {
   const prompt = buildAiPolishPrompt();
-  try {
-    await navigator.clipboard.writeText(prompt);
-    showToast("已复制 AI 精修指令（含实时诊断），直接贴给任意 AI ✓");
-  } catch (_) {
-    showToast("复制失败，请检查浏览器剪贴板权限");
-  }
+  const ok = await copyTextSafe(prompt);
+  showToast(ok ? "已复制 AI 精修指令（含实时诊断），直接贴给任意 AI ✓" : "复制失败，请检查浏览器剪贴板权限");
 });
 
 function loadFromHash() {
@@ -2142,6 +2172,10 @@ function loadFromHash() {
     if (text !== null) state.postText = text;
   }
   saveState();
+  // Clear hash after importing so refreshing later won't overwrite subsequent edits
+  if (history.replaceState) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   syncInputs();
   render();
   showToast("已从链接载入草稿 ✓");
