@@ -1135,6 +1135,7 @@
       <div class="card-bar">
         <span class="card-bar-title" id="composer-title">推文编辑 · 纯文本</span>
         <div class="card-bar-tools">
+          <button id="btn-ai-prompt" class="ghost-btn" type="button" title="复制带实时孤字/灰墙诊断的排版指令给任意 AI（ChatGPT/Claude/Gemini/Cursor）">给 AI 精修</button>
           <button id="btn-format" class="ghost-btn" type="button" title="补中英文空格、去%前空格、清多余空行">格式化</button>
           <button id="btn-sample" class="ghost-btn" type="button" title="载入排版示例">示例</button>
           <button id="btn-clear" class="ghost-btn" type="button">清空</button>
@@ -1240,7 +1241,10 @@
               <a class="stamp-link" href="https://x.com/ohmyjosh_ai" target="_blank" rel="noopener">@ohmyjosh_ai ↗</a>
             </div>
           </div>
-          <a class="stamp-badge" href="https://github.com/ohmyjoooooosh-commits/jot" target="_blank" rel="noopener" style="text-decoration:none;">MIT</a>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <a class="stamp-badge" href="https://github.com/ohmyjoooooosh-commits/jot/tree/main/skills/x-format" target="_blank" rel="noopener" style="text-decoration:none;" title="安装配套 AI Agent Skill">Skill ↗</a>
+            <a class="stamp-badge" href="https://github.com/ohmyjoooooosh-commits/jot" target="_blank" rel="noopener" style="text-decoration:none;">MIT</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1318,6 +1322,12 @@ const DEFAULT_STATE = {
 
 const state = loadState();
 let customWidth = null;
+let lastAuditSnapshot = {
+  mode: "post",
+  web: { runts: 0, walls: 0, runtItems: [], wallItems: [] },
+  mobile: { runts: 0, walls: 0, runtItems: [], wallItems: [] },
+  article: { walls: 0, hazards: [] },
+};
 
 function loadState() {
   try {
@@ -1552,13 +1562,15 @@ function renderPostSpecimen(scope, label, textWidth, isDetail, isMobile, draggab
 }
 
 function auditTweetBody(bodyEl, foldEl, wallLimit, runtPxLimit) {
-  if (!bodyEl) return { runts: 0, walls: 0, totalLines: 0, height: 0 };
+  if (!bodyEl) return { runts: 0, walls: 0, totalLines: 0, height: 0, runtItems: [], wallItems: [] };
   const height = Math.round(bodyEl.getBoundingClientRect().height);
   if (foldEl) foldEl.classList.toggle("visible", height > 200);
 
   let runts = 0;
   let walls = 0;
   let totalLines = 0;
+  const runtItems = [];
+  const wallItems = [];
 
   bodyEl.querySelectorAll(".tweet-line").forEach((el) => {
     const vlines = getVisualLines(el);
@@ -1576,6 +1588,7 @@ function auditTweetBody(bodyEl, foldEl, wallLimit, runtPxLimit) {
           runts++;
           el.classList.add("runt-warn");
           notes.push(`孤字「${trimmed}」(${w}px)`);
+          runtItems.push(`「${trimmed}」（原句：${el.textContent.slice(0, 22)}…）`);
         }
       }
     }
@@ -1583,11 +1596,12 @@ function auditTweetBody(bodyEl, foldEl, wallLimit, runtPxLimit) {
       walls++;
       el.classList.add("wall-warn");
       notes.push(`单段 ${vlines.length} 行偏密`);
+      wallItems.push(`单段 ${vlines.length} 行（${el.textContent.slice(0, 18)}…）`);
     }
     if (notes.length) el.setAttribute("title", notes.join(" · "));
   });
 
-  return { runts, walls, totalLines, height };
+  return { runts, walls, totalLines, height, runtItems, wallItems };
 }
 
 function measureOffscreenPost(widthPx, wallLimit, runtPxLimit) {
@@ -1693,6 +1707,13 @@ function renderArticle() {
     <span class="metric-pill">${chars} 字 · 约 ${Math.max(1, Math.round(chars / 400))} 分钟</span>
     <span class="metric-pill ${walls + hazards.length === 0 ? "ok" : "warn"}">${walls + hazards.length === 0 ? "排版安全" : `${walls} 灰墙 / ${hazards.length} 风险`}</span>`;
   elFootRhythm.textContent = `${blocks.length} 个排版块 · 段距 28px`;
+
+  lastAuditSnapshot = {
+    mode: "article",
+    web: { runts: 0, walls: 0, runtItems: [], wallItems: [] },
+    mobile: { runts: 0, walls: 0, runtItems: [], wallItems: [] },
+    article: { walls, hazards },
+  };
 
   bindDragHandle(artWidth, 360, 680);
 }
@@ -1836,6 +1857,13 @@ function render() {
     <span class="metric-pill clickable ${mobRes.runts === 0 ? "ok" : "warn"}" data-jump="mobile" title="点击切换到手机 306px 视图">手机 ${mobRes.runts} 孤字</span>`;
 
   elFootRhythm.textContent = `${paras} 组意群 · Web ${webRes.totalLines} 行 / 手机 ${mobRes.totalLines} 行`;
+
+  lastAuditSnapshot = {
+    mode: "post",
+    web: webRes,
+    mobile: mobRes,
+    article: { walls: 0, hazards: [] },
+  };
 
   if (isSingle) bindDragHandle(activeW, 260, 620);
 }
@@ -2038,8 +2066,94 @@ document.getElementById("btn-copy").addEventListener("click", async () => {
   }
 });
 
-syncInputs();
-render();
+function buildAiPolishPrompt() {
+  if (state.mode === "article") {
+    const { walls, hazards } = lastAuditSnapshot.article;
+    const diagLines = [];
+    if (walls > 0) diagLines.push(`- 过密灰墙：${walls} 段超过 4 行，请拆短到 2–4 行`);
+    if (hazards.length > 0) diagLines.push(`- 粘贴风险：${hazards.join("；")}`);
+    if (!diagLines.length) diagLines.push("- 当前 0 灰墙、0 粘贴风险，请在保留原意前提下进一步打磨呼吸感与去 AI 腔");
+
+    return `请按 X Article 中文排版规范帮我精修下面这篇长文（只理版式、段落节奏和明显 AI 套话，严禁篡改原意、数据或我的口语锋芒）：
+
+要求：
+1. 实测 X Article 正文栏宽 566px（17px/28px，段距 28px），每段控制在 2–4 行，避免整屏灰墙。
+2. 仅在真正大章节用 ## H2，正文不写 # H1，不用 --- 分割线。
+3. 中英文/数字间加半角空格，% 前不加空格；严禁 *"..."* 与 **\`code\`**（防止粘贴露星号）。
+4. 删掉“总而言之 / 值得注意的是 / 简而言之”等机械过渡词。
+
+Jot 实时体检结果：
+${diagLines.join("\n")}
+
+---
+标题：${state.articleTitle.trim()}
+
+${state.articleBody.trim()}`;
+  }
+
+  const w = lastAuditSnapshot.web;
+  const m = lastAuditSnapshot.mobile;
+  const diagLines = [];
+  if (w.runts > 0) diagLines.push(`- X Web (518px) 检测到 ${w.runts} 处孤字：${w.runtItems.join("；")}`);
+  if (m.runts > 0) diagLines.push(`- X 手机 App (306px) 检测到 ${m.runts} 处孤字：${m.runtItems.join("；")}`);
+  if (w.walls + m.walls > 0) diagLines.push(`- 段落偏密（灰墙）：Web ${w.walls} 处 / 手机 ${m.walls} 处`);
+  if (!diagLines.length) diagLines.push("- 当前 Web (518px) 与手机 (306px) 均为 0 孤字、0 灰墙，请保持零孤字前提下进一步优化口语节奏与去 AI 腔");
+
+  return `请按 X 中文推文排版规范（Jot / x-format）帮我精修下面这段草稿。只调留白、断行、去孤字和明显 AI 套话，严禁洗稿改原意或磨平我的口语锋芒：
+
+要求：
+1. 内紧外松：同组意群单换行紧贴，不同节拍空 1 行；长短句错落，拉出版面灰度节奏。
+2. 零裸 Markdown（无 **、##、\`、---、孤立行首 =）；若原文是带【】分类锚点的科普/干货贴，保留清晰锚点并紧贴正文；若是随笔/观点/分享，保持无标题聊天感。
+3. 中文文案卫生：中英文/数字间加半角空格，% 前不加空格，禁 ！！/？？叠用。
+4. 针对实测栏宽（Web 518px / 手机 306px）微调字词，消除下面列出的孤字与灰墙，直接输出可一键复制的纯文本。
+
+Jot 实时像素体检结果：
+${diagLines.join("\n")}
+
+---
+${normalizePostText(state.postText)}`;
+}
+
+document.getElementById("btn-ai-prompt").addEventListener("click", async () => {
+  const prompt = buildAiPolishPrompt();
+  try {
+    await navigator.clipboard.writeText(prompt);
+    showToast("已复制 AI 精修指令（含实时诊断），直接贴给任意 AI ✓");
+  } catch (_) {
+    showToast("复制失败，请检查浏览器剪贴板权限");
+  }
+});
+
+function loadFromHash() {
+  const hash = location.hash.replace(/^#/, "");
+  if (!hash) return false;
+  const params = new URLSearchParams(hash);
+  const text = params.get("text");
+  const title = params.get("title");
+  const mode = params.get("mode");
+  if (!text && !title) return false;
+
+  if (mode === "article") {
+    state.mode = "article";
+    if (title !== null) state.articleTitle = title;
+    if (text !== null) state.articleBody = text;
+  } else {
+    state.mode = "post";
+    if (text !== null) state.postText = text;
+  }
+  saveState();
+  syncInputs();
+  render();
+  showToast("已从链接载入草稿 ✓");
+  return true;
+}
+
+window.addEventListener("hashchange", loadFromHash);
+
+if (!loadFromHash()) {
+  syncInputs();
+  render();
+}
 </script>
 </body>
 </html>
